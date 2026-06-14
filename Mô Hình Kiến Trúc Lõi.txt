@@ -1,0 +1,52 @@
+1. Mô Hình Kiến Trúc Lõi
+Dự án của bạn được xây dựng dựa trên 2 nền tảng thiết kế kinh điển và chuẩn mực nhất của Java Web:
+
+Mô hình MVC (Model - View - Controller):
+
+M (Model): Các class nằm trong package model (Movie.java, User.java) đại diện cho cấu trúc dữ liệu và package dao (MovieDAO.java) chứa logic nghiệp vụ tương tác trực tiếp với cơ sở dữ liệu.
+
+V (View): Các tệp tin .jsp (như list.jsp, admin-dashboard.jsp) đóng vai trò hiển thị giao diện người dùng. Chúng nhận dữ liệu đã được xử lý để in ra màn hình.
+
+C (Controller): Các class kế thừa HttpServlet trong package controller (như AdminMovieServlet, MovieListServlet). Đây là "bộ não" điều phối: nhận yêu cầu (request) từ trình duyệt, gọi Model lấy dữ liệu, rồi đẩy dữ liệu đó sang View tương ứng.
+
+Mẫu thiết kế DAO (Data Access Object): Bạn đã sử dụng interface GeneralDAO và class MovieDAO để tách biệt hoàn toàn các câu lệnh SQL thô ra khỏi Controller. Điều này giúp code sạch sẽ, dễ bảo trì và dễ nâng cấp.
+
+2. Công Nghệ Backend (Phía Máy Chủ)
+Đây là "động cơ" xử lý mọi logic của dự án:
+
+Ngôn ngữ lập trình: Java.
+
+Công nghệ Web Core: * Java Servlet: Bắt và xử lý các phương thức HTTP (doGet, doPost), điều hướng các luồng trang (sendRedirect, forward).
+
+JSP (JavaServer Pages): Cấu trúc lại mã HTML và cho phép nhúng mã Java để in dữ liệu động ra giao diện.
+
+Thư viện hỗ trợ: JSTL (JSP Standard Tag Library). Việc bạn dùng các thẻ <c:forEach>, <c:choose>, <c:when> giúp loại bỏ các khối mã Java thuần lộn xộn trong file HTML, làm cho View chuẩn mực và an toàn hơn.
+
+Máy chủ triển khai (Web Container): Apache Tomcat (Phiên bản 9 hoặc 10 tùy cấu hình). Tomcat đóng vai trò biên dịch code Servlet/JSP của bạn thành ứng dụng chạy trên trình duyệt.
+
+3. Công Nghệ Database (Cơ Sở Dữ Liệu)
+Nơi lưu trữ mọi thông tin về phim, tài khoản, đơn hàng:
+
+Hệ quản trị CSDL: MySQL (Relational Database). Bạn thiết kế theo dạng cơ sở dữ liệu có quan hệ (RDBMS) với các khóa ngoại (FOREIGN KEY) liên kết chặt chẽ giữa bảng users, movies, showtimes, và bookings.
+
+Công nghệ kết nối: JDBC (Java Database Connectivity).
+
+Sử dụng PreparedStatement thay vì Statement thông thường, giúp bạn truyền tham số an toàn (qua các dấu ?) và chống lại hoàn toàn lỗi bảo mật SQL Injection.
+
+Sử dụng ResultSet để hứng và bóc tách dữ liệu trả về từ MySQL.
+
+4. Công Nghệ Frontend (Phía Máy Khách)
+Dù là một dự án tập trung vào Backend (Module 3), phần giao diện của bạn được xây dựng rất hiện đại:
+
+Cấu trúc & Định dạng: HTML5 và CSS3.
+
+Framework UI: Bootstrap 5.3 (qua link CDN). Bạn dùng framework này để tạo lưới (grid system), làm giao diện thích ứng mọi màn hình (responsive), và tận dụng các thành phần có sẵn như thẻ Card (cho phim), Modal (nạp tiền), Alert (thông báo lỗi).
+
+Thư viện Icon: Bootstrap Icons (các class bi bi-film, bi bi-search).
+
+Xử lý sự kiện phía Client: JavaScript thuần (Vanilla JS) kết hợp với thư viện JS của Bootstrap để xử lý các hiệu ứng động như chuyển Tab, tự động đóng thông báo (auto-close alert), và pop-up nạp tiền.
+
+5. Bộ Công Cụ Phát Triển (Dev Tools)
+IDE Lập trình: IntelliJ IDEA (dùng để viết code, quản lý file, clean/rebuild dự án và cấu hình chạy Tomcat nội bộ).
+
+Quản lý CSDL: MySQL Workbench (dùng để tạo bảng, test các câu lệnh truy vấn SQL thô trước khi đưa vào code Java).
