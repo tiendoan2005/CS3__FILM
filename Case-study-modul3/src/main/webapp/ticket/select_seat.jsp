@@ -109,12 +109,33 @@
             <input type="hidden" name="movieTitle" value="${not empty movie.title ? movie.title : movieTitle}">
 
             <div class="seating-grid mx-auto" style="max-width: 500px;">
-                <c:forEach var="i" begin="1" end="24">
+
+                <c:forEach items="${seatList}" var="seat">
+
                     <label class="seat-option">
-                        <input type="checkbox" name="selectedSeats" value="G-${i}" ${i == 5 || i == 12 ? 'disabled' : ''}>
-                        <span class="seat ${i == 5 || i == 12 ? 'occupied' : ''}">G${i}</span>
+
+                        <c:set var="isBooked" value="false"/>
+
+                        <c:forEach items="${bookedSeats}" var="booked">
+                            <c:if test="${booked == seat.seatCode}">
+                                <c:set var="isBooked" value="true"/>
+                            </c:if>
+                        </c:forEach>
+
+                        <input type="checkbox"
+                               name="selectedSeats"
+                               value="${seat.seatCode}"
+                               ${isBooked ? 'disabled' : ''}>
+
+                        <span class="seat ${isBooked ? 'occupied' : ''}">
+                            ${seat.seatCode}
+                        </span>
+
                     </label>
+
+
                 </c:forEach>
+
             </div>
 
             <div class="d-flex justify-content-center gap-4 my-5 border-top border-bottom border-secondary py-3">
@@ -128,10 +149,40 @@
                     <div class="text-secondary">Ghế đã chọn: <span id="displaySeats" class="text-warning fw-bold">Chưa chọn</span></div>
                     <div class="fs-4 fw-bold">Tổng tiền: <span id="displayPrice" class="text-success">0</span> đ</div>
                 </div>
-                <div class="col-sm-6 text-center text-sm-end">
-                    <button type="submit" class="btn btn-warning btn-lg px-5 fw-bold text-dark rounded-3" id="btnSubmit" disabled>
-                        XÁC NHẬN ĐẶT VÉ <i class="bi bi-check-circle-fill ms-1"></i>
-                    </button>
+                <div class="row align-items-center">
+
+                    <div class="col-sm-4 text-center text-sm-start mb-3 mb-sm-0">
+                        <a href="${pageContext.request.contextPath}/movies"
+                           class="btn btn-outline-warning">
+                            <i class="bi bi-house-door-fill"></i>
+                            Trang chủ
+                        </a>
+                    </div>
+
+                    <div class="col-sm-4 text-center mb-3 mb-sm-0">
+                        <div class="text-secondary">
+                            Ghế đã chọn:
+                            <span id="displaySeats" class="text-warning fw-bold">
+                                Chưa chọn
+                            </span>
+                        </div>
+
+                        <div class="fs-4 fw-bold">
+                            Tổng tiền:
+                            <span id="displayPrice" class="text-success">0</span> đ
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4 text-center text-sm-end">
+                        <button type="submit"
+                                class="btn btn-warning btn-lg px-5 fw-bold text-dark rounded-3"
+                                id="btnSubmit"
+                                disabled>
+                            XÁC NHẬN ĐẶT VÉ
+                            <i class="bi bi-check-circle-fill ms-1"></i>
+                        </button>
+                    </div>
+
                 </div>
             </div>
         </form>
@@ -140,33 +191,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    const pricePerSeat = 95000; // Giá vé cơ bản 1 ghế
-    const checkboxes = document.querySelectorAll('.seat-option input[type="checkbox"]');
-    const displaySeats = document.getElementById('displaySeats');
-    const displayPrice = document.getElementById('displayPrice');
-    const btnSubmit = document.getElementById('btnSubmit');
-
-    checkboxes.forEach(cb => {
-        cb.addEventListener('change', () => {
-            // Lọc ra danh sách các ghế đang chọn
-            const selected = Array.from(checkboxes)
-                .filter(c => c.checked)
-                .map(c => c.value);
-
-            if(selected.length > 0) {
-                displaySeats.innerText = selected.join(', ');
-                displayPrice.innerText = (selected.length * pricePerSeat).toLocaleString('vi-VN');
-                btnSubmit.removeAttribute('disabled');
-            } else {
-                displaySeats.innerText = "Chưa chọn";
-                displayPrice.innerText = "0";
-                btnSubmit.setAttribute('disabled', 'true');
-            }
-        });
-    });
-</script>
-<script>
-    const pricePerSeat = 95000; // Giá vé cơ bản 1 ghế
+    const pricePerSeat = 95000;
     const checkboxes = document.querySelectorAll('.seat-option input[type="checkbox"]');
     const displaySeats = document.getElementById('displaySeats');
     const displayPrice = document.getElementById('displayPrice');
@@ -190,7 +215,6 @@
         });
     });
 
-    // 🔥 ĐOẠN CODE BỔ SUNG: TỰ ĐỘNG BẬT POPUP NẠP TIỀN KHI THIẾU TIỀN
     document.addEventListener("DOMContentLoaded", function () {
         // Kiểm tra xem thẻ Alert báo lỗi tài khoản có đang tồn tại trên giao diện không
         const hasWalletError = ${not empty walletError ? 'true' : 'false'};

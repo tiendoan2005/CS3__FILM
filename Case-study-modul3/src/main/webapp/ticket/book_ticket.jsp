@@ -134,7 +134,6 @@
                 return;
             }
 
-            // 🔥 ĐÃ SỬA: Thay đổi cách nối chuỗi an toàn, không dùng dấu gạch chéo ngược (\$) tránh lỗi biên dịch JSP
             let htmlContent = "";
             filtered.forEach(st => {
                 const formattedTime = st.showTime.length > 5 ? st.showTime.substring(0, 5) : st.showTime;

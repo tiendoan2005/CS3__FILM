@@ -1,7 +1,10 @@
 package controller;
 
+import dao.BookingDAO;
 import dao.MovieDAO;
+import dao.SeatDAO;
 import model.Movie;
+import model.Seat;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -9,6 +12,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
 @WebServlet(name = "ConfirmBookingServlet", urlPatterns = "/confirm-booking")
 public class ConfirmBookingServlet extends HttpServlet {
@@ -30,6 +34,10 @@ public class ConfirmBookingServlet extends HttpServlet {
             String showDate = request.getParameter("showDate");
             String showtimeId = request.getParameter("showtimeId");
 
+            System.out.println("movieId = " + movieIdStr);
+            System.out.println("showDate = " + showDate);
+            System.out.println("showtimeId = " + showtimeId);
+
             // Kiểm tra bẫy dữ liệu trống ngay từ vòng ngoài
             if (movieIdStr == null || movieIdStr.trim().isEmpty() ||
                     showtimeId == null || showtimeId.trim().isEmpty()) {
@@ -47,14 +55,28 @@ public class ConfirmBookingServlet extends HttpServlet {
             }
 
             // 3. Đóng gói dữ liệu chuyển tiếp sang trang sơ đồ ghế ngồi
-            // Đồng bộ tên thuộc tính để JSTL bên select_seat.jsp đọc chính xác
             request.setAttribute("movie", movie);
             request.setAttribute("movieId", movieId);
             request.setAttribute("showDate", showDate);
             request.setAttribute("showtimeId", showtimeId);
 
-            // Chuyển hướng xử lý sang trang sơ đồ ghế ngồi
-            request.getRequestDispatcher("ticket/select_seat.jsp").forward(request, response);
+            SeatDAO seatDAO = new SeatDAO();
+
+            List<Seat> seatList =
+                    seatDAO.getSeatsByRoom("Phòng Chiếu 01");
+
+            request.setAttribute("seatList", seatList);
+
+            BookingDAO bookingDAO = new BookingDAO();
+
+            List<String> bookedSeats =
+                    bookingDAO.getBookedSeats(
+                            Integer.parseInt(showtimeId)
+                    );
+
+            request.setAttribute("bookedSeats", bookedSeats);
+            request.getRequestDispatcher("ticket/select_seat.jsp")
+                    .forward(request, response);
 
         } catch (Exception e) {
             System.out.println("❌ Lỗi phát sinh tại ConfirmBookingServlet:");

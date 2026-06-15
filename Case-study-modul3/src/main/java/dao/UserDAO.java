@@ -120,18 +120,67 @@ public class UserDAO implements GeneralUserDAO<User> {
         return null;
     }
 
-    public boolean changePassword(int userId, String newPassword) {
-        String sql = "UPDATE users SET password = ? WHERE id = ?";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+    public boolean changePassword(int userId,
+                                  String oldPassword,
+                                  String newPassword) {
 
-            ps.setString(1, newPassword);
-            ps.setInt(2, userId);
+        String checkSql =
+                "SELECT * FROM users WHERE id=? AND password=?";
 
-            return ps.executeUpdate() > 0; // Trả về true nếu cập nhật thành công
+        String updateSql =
+                "UPDATE users SET password=? WHERE id=?";
+
+        try (
+                Connection conn = DBConnection.getConnection()
+        ) {
+
+            PreparedStatement check =
+                    conn.prepareStatement(checkSql);
+
+            check.setInt(1, userId);
+            check.setString(2, oldPassword);
+
+            ResultSet rs = check.executeQuery();
+
+            if (!rs.next()) {
+                return false;
+            }
+
+            PreparedStatement update =
+                    conn.prepareStatement(updateSql);
+
+            update.setString(1, newPassword);
+            update.setInt(2, userId);
+
+            return update.executeUpdate() > 0;
+
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        return false;
+    }
+
+    public boolean updateProfile(User user) {
+
+        String sql =
+                "UPDATE users SET username = ?, email = ? WHERE id = ?";
+
+        try (
+                Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)
+        ) {
+
+            ps.setString(1, user.getUsername());
+            ps.setString(2, user.getEmail());
+            ps.setInt(3, user.getId());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         return false;
     }
 }

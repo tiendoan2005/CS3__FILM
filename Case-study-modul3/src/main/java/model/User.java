@@ -64,7 +64,6 @@ public class User {
         this.email = email;
     }
 
-    // THÊM ĐẦY ĐỦ GETTER VÀ SETTER CHO BALANCE
     public double getBalance() {
         return balance;
     }

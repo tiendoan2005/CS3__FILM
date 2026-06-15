@@ -80,4 +80,34 @@ public class BookingDAO {
             e.printStackTrace();
         }
     }
+
+    public List<String> getBookedSeats(int showtimeId) {
+
+        List<String> bookedSeats = new ArrayList<>();
+
+        String sql =
+                "SELECT seat_number " +
+                        "FROM bookings " +
+                        "WHERE showtime_id = ? " +
+                        "AND status = 'SUCCESS'";
+
+        try (
+                Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)
+        ) {
+
+            ps.setInt(1, showtimeId);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                bookedSeats.add(rs.getString("seat_number"));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return bookedSeats;
+    }
 }
